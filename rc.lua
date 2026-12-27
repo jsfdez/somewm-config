@@ -827,7 +827,7 @@ awful.keyboard.append_global_keybindings({
 })
 
 -- audio (requires wpctl from wireplumber)
--- screenshot (requires grim, slurp)
+-- screenshot (requires grim, slurp; annotate binding also requires satty, wl-clipboard)
 awful.keyboard.append_global_keybindings({
     awful.key {
         modifiers   = {},
@@ -866,6 +866,26 @@ awful.keyboard.append_global_keybindings({
             s:refresh()
         end,
         description = "interactive screenshot (region/window)",
+        group       = "screenshot",
+    },
+    awful.key {
+        modifiers   = { modkey, "Shift" },
+        key         = "s",
+        on_press    = function()
+            awful.spawn.with_shell(
+                'mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" - | satty --filename - --copy-command wl-copy --output-filename ~/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png'
+            )
+        end,
+        description = "screenshot region, annotate with satty, copy to clipboard",
+        group       = "screenshot",
+    },
+    awful.key {
+        modifiers   = { modkey },
+        key         = "Print",
+        on_press    = function()
+            awful.spawn.with_shell("grim - | wl-copy")
+        end,
+        description = "screenshot full output to clipboard",
         group       = "screenshot",
     },
 })
